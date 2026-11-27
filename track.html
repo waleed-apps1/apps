@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تتبع مباشر</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>body{margin:0;font-family:sans-serif}#h{background:#111;color:#fff;padding:12px;text-align:center;font-weight:700}#m{height:calc(100vh - 80px)}#s{padding:6px;text-align:center;font-size:14px}</style></head><body>
+<div id="h">تتبع مباشر</div><div id="s">جاري التحميل...</div><div id="m"></div>
+<script>
+var B="https://leoignymjisbegsxeiju.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxlb2lnbnltamlzYmVnc3hlaWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NDc4OTgsImV4cCI6MjExMTMyMzg5OH0.pQTBnFvUzRv8emVbkbozf554uNimhlJiZ7MNz7m83fk",t=new URLSearchParams(location.search).get("t")||location.hash.slice(1);
+var m=L.map("m").setView([30.04,31.24],12);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(m);
+var mk=null,ln=L.polyline([],{color:"#111"}).addTo(m),first=true;
+function go(){fetch(B+"/rest/v1/rpc/sos_trip_get",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_token:t})}).then(r=>r.json()).then(d=>{
+if(!d){document.getElementById("s").textContent="الرابط غير صالح";return}
+var p=d.points||[];if(p.length){var l=p[p.length-1],ll=[l.lat,l.lon];if(!mk)mk=L.marker(ll).addTo(m);else mk.setLatLng(ll);ln.setLatLngs(p.map(x=>[x.lat,x.lon]));if(first){m.setView(ll,16);first=false}
+document.getElementById("s").textContent=(d.name?d.name+" - ":"")+"آخر تحديث: "+new Date(l.at).toLocaleTimeString("ar-EG")+(d.ended?" (انتهت المشاركة)":"")}
+else document.getElementById("s").textContent=d.ended?"انتهت المشاركة":"في انتظار أول موقع...";}).catch(e=>{});}
+go();setInterval(go,10000);
+</script></body></html>
